@@ -2,10 +2,11 @@
 This is where i'll put info and stuff i find useful
 
 ### Pages:
-- overall structure
+- [overall structure](../structure)
 
-- server
-- client - linux pc
-- client - raspi
-- router
+- [server](../server)
+- [client - linux pc](../linux)
+- [client - raspi](../raspi)
+- [router](../router)
+- [phone](../phone)
 
