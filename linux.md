@@ -10,6 +10,7 @@ all my _normal_ pcs run artix, so this is primarily aimed at arch based systems
 ## vpn setup
 
 packages: `wireguard-tools openresolv`
+
 the config provided by the router, say `wg0.conf`
 
 move the config to `/etc/wireguard/wg0.conf`
