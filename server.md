@@ -1,1 +1,46 @@
-# TODO
+## hardware
+
+the server is a low power Fujitsu Futro S930 with 4GB of RAM and 16GB of Storage
+
+because especially the storage is a tad low for a media server, i upgraded it using a PCIe Sata expansion card, offering four more sata ports.
+
+i had some trouble installing it, so if your card has a _AHCI (Boot)/IDE (Boot)/ No Boot_ switch, make sure this setting matches your BIOS (most likely AHCI) even if you're not booting from a drive connected to the card. If it still fails, make sure CSM is enabled when booting.
+
+## software
+
+i installed the alpine extended version from their [downloads page](https://www.alpinelinux.org/downloads/)
+
+there is a setup tool included that's quite handy, i opted for the traditional sys approach.
+
+after completing the setup, i downloaded some standard packages like `docker python3` TODO expand
+
+if you have external drives, make sure they're (auto)mounted at the correct mount points, see `/etc/fstab` and you have rw access as your user.
+
+next i set up my $HOME dir structure
+
+- docker
+  - jellyfin
+    - docker-compose.yml
+  - ...
+- git
+  - _useful repos_
+
+- scripts
+
+on the drive i set it up as such
+
+- jellyfin
+  - cache
+  - config
+  - media
+    - music
+    - movies
+    - shows
+  - link (symlink -> /var/lib/docker)
+- ...
+
+### jellyfin
+
+the compose is here TODO
+
+plugins used, setup TODO
