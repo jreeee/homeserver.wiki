@@ -6,9 +6,9 @@ requirements: video must be h264 for 1080p playback, we are _extremely_ ram boun
 
 ## software
 
-image: [dietpi](https://dietpi.com)
+image: artix 32bit, armv7
 
-jellyfin-mpv-shim, mpv
+jellyfin-mpv-shim, dropbear
 
 ## audio
 
@@ -18,43 +18,25 @@ this is hooked up via 3.5mm jack splitter for L/R to my speakers
 
 ## current
 
-i boot into dietpi which starts the `jellyfin-mpv-shim`which then lets me cast from any device to the pi, which is quite convenient.
+i boot into artix which starts the `jellyfin-mpv-shim` as an openrc service which then lets me cast from any device to the pi, which is quite convenient.
 
-mpv then uses the internal framebuffer and renders directly to it, forgoing the need for an x server and saving ram in the process.
+mpv uses the internal framebuffer and renders directly to it, forgoing the need for an x server and saving ram in the process.
 
-it works _well enough_ but there are still some rough edges i'd like to work on.
-
-### small stuff
+### problems encountered with dietpi
 
 mpv will sometimes detect audio underrun and stop playing _
 
 >[!NOTE]
-> this seems to happen when mpv sometimes locks up at 100% cpu usage for some reason
+> this seems to happen when mpv locks up at 100% cpu usage for some reason
 >
 > might have something to do with the config
-
-the interaction is a bit laggy
-
-the shim is not a systemd service and restarting is a tad more work because of that
-
-### bigger issues
-
-because of the very limited ram, video playback can sometimes lag and, on occasion, crash mpv
-
-the biggest problem is that the shim always keeps mpv open, which slowly eats up ram.
-
-### possible fixes
-
-migrate from dietpi to alpine for less system ram usage
-
-try to fork and rewrite jellyfin-mpv-shim in a way that it restarts mpv after a video has played (or something similar)
 
 
 ## planned
 
 'smart' outlet to power the system, better way to handle volume
 
-# config
+# config TODO update, add rc-service and autologin and inittab
 
 ```
 /boot/config.txt
