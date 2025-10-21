@@ -36,6 +36,33 @@ mpv will sometimes detect audio underrun and stop playing _
 
 'smart' outlet to power the system, better way to handle volume
 
+## installation process
+
+i had a really rough time installing alpine on the raspi because the sd card is both boot device and also the primary storage later on.
+
+since i run everything in sys mode, this means after the setup is (mostly) complete, you say that you want to use the boot device. this will unmount your disk which is needed for the next steps
+
+i then installed `apk add nano e2fsprogs and cfdisk`
+
+partitioned the device into boot and root with cfdisk
+
+and then format those partitions
+
+then you can mount your root partition to /mnt, boot to media/ since you currently have a boot partition on your live system in /boot
+
+`setup-disks -m sys /mnt` does most of the work, but you still need to copy over your current /boot or the /mnt/boot to your 'new' boot partition, and make sure you set the `cmdline.txt` to the right root, as well as mounting your boot partition in fstab
+
+i used the [wiki](https://wiki.alpinelinux.org/wiki/Raspberry_Pi) and [maxrodrigo's post](https://www.maxrodrigo.com/posts/how-to-install-alpine-on-raspberry-pi)
+
+one last thing, setting `gpu_mem` in the /boot/config.txt does not work at all, mine wouldn't boot if that parameter was present
+
+## configs
+```
+/boot/cmdline.txt
+
+modules=loop,squashfs,sd-mod,usb-storage quiet console=tty1 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait video=HDMI-A-1:1920x1080@60D
+```
+
 ```
 /boot/usercfg.txt
 
