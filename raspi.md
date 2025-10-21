@@ -36,10 +36,8 @@ mpv will sometimes detect audio underrun and stop playing _
 
 'smart' outlet to power the system, better way to handle volume
 
-# config TODO update, add rc-service and autologin and inittab
-
 ```
-/boot/config.txt
+/boot/usercfg.txt
 
 hdmi_force_hotplug=1
 hdmi_group=1
@@ -61,7 +59,6 @@ over_voltage=2
 arm_freq=1200
 #core_freq=400
 #sdram_freq=450
-arm_64bit=1
 dtoverlay=vc4-kms-v3d, noaudio,noaudio
 dtoverlay=hifiberry-dac
 
@@ -76,7 +73,7 @@ dtoverlay=hifiberry-dac
   "enable_gui": false,
   "enable_osc": false,
   "force_video_codec": "h264",
-  "mpv_ext": true,
+  "mpv_ext": false,
   "mpv_ext_path": "/usr/bin/mpv",
   "mpv_ext_start": true,
 ...
@@ -89,4 +86,78 @@ volume=35 # for me 35 for audio 60 for video
 vo=gpu
 gpu-context=drm
 demuxer-max-bytes=10MiB
+```
+
+
+```
+/etc/init.d/jelly
+
+#!/sbin/openrc-run
+
+description="Jellyfin MPV Shim headless service"
+
+# ideally run as non-root user
+USER="root"
+GROUP="video"
+
+
+# path to binary and arguments
+command="/usr/bin/jellyfin-mpv-shim"
+command_args="--no-gui --headless"
+command_user="${USER}:${GROUP}"
+command_background="yes"
+
+pidfile="/run/jellyfin-mpv-shim.pid"
+
+# auto restart
+supervisor=supervise-daemon
+respawn_delay=5
+respawn_max=3
+
+# logging
+output_log="/var/log/jellyfin-mpv-shim.log"
+error_log="/var/log/jellyfin-mpv-shim.err"
+
+depend() {
+    need net
+    after firewall
+}
+
+start_pre() {
+    # ensure /run exists
+    checkpath --directory --mode 0755 /run
+    checkpath --directory --mode 0755 /var/log
+}
+```
+
+```
+/etc/inittab
+
+::sysinit:/sbin/openrc sysinit
+::sysinit:/sbin/openrc boot
+::wait:/sbin/openrc default
+
+# Set up a couple of getty's
+tty1::respawn:/sbin/getty -n -l /usr/sbin/autologin -n -l /usr/sbin/autologin 38400 tty1
+tty2::respawn:/sbin/getty 38400 tty2
+#tty3::respawn:/sbin/getty 38400 tty3
+#tty4::respawn:/sbin/getty 38400 tty4
+#tty5::respawn:/sbin/getty 38400 tty5
+#tty6::respawn:/sbin/getty 38400 tty6
+
+# Put a getty on the serial port
+#ttyS0::respawn:/sbin/getty -n -l /usr/sbin/autologin -L 115200 ttyS0 vt100
+
+# Stuff to do for the 3-finger salute
+::ctrlaltdel:/sbin/reboot
+
+# Stuff to do before rebooting
+::shutdown:/sbin/openrc shutdown
+```
+
+```
+/usr/sbin/autologin
+
+#!/bin/sh
+exec login -f root
 ```
