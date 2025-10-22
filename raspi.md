@@ -54,13 +54,20 @@ then you can mount your root partition to /mnt, boot to media/ since you current
 
 i used the [wiki](https://wiki.alpinelinux.org/wiki/Raspberry_Pi) and [maxrodrigo's post](https://www.maxrodrigo.com/posts/how-to-install-alpine-on-raspberry-pi)
 
-one last thing, setting `gpu_mem` in the /boot/config.txt does not work at all, mine wouldn't boot if that parameter was present
+one last thing, setting `gpu_mem(_*)` in the /boot/config.txt below 32 will prevent it from booting for some reason (did not happen with dietpi)
 
 ## configs
 ```
 /boot/cmdline.txt
 
 modules=loop,squashfs,sd-mod,usb-storage quiet console=tty1 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait video=HDMI-A-1:1920x1080@60D
+```
+
+```
+/boot/config.txt
+
+...
+gpu_mem_512=32
 ```
 
 ```
@@ -73,9 +80,6 @@ framebuffer_width=1920
 framebuffer_height=1080
 hdmi_blanking=1
 disable_overscan=1
-gpu_mem_256=16
-gpu_mem_512=16
-gpu_mem_1024=16
 disable_splash=1
 dtparam=audio=off
 enable_uart=0
