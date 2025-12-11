@@ -44,3 +44,25 @@ on the drive i set it up as such
 the compose is here TODO
 
 plugins used, setup TODO
+
+### keeping up-to-date
+
+for the server i run
+
+```
+# apk update
+# apk add --upgrade apk-tools
+# apk upgrade --available
+
+```
+every now and again
+
+for jellyfin
+```
+$ cd docker/jellyfin
+$ docker-compose pull
+$ docker-compose up -d
+```
+
+> [!NOTE]
+> Pulling might take upwards of 10 mins
