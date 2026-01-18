@@ -40,34 +40,42 @@ mpv will sometimes detect audio underrun and stop playing _
 
 i had a really rough time installing alpine on the raspi because the sd card is both boot device and also the primary storage later on.
 
-since i run everything in sys mode, this means after the setup is (mostly) complete, you say that you want to use the boot device. this will unmount your disk which is needed for the next steps
+i mainly went through the steps detailed in this guide [maxrodrigo's post](https://www.maxrodrigo.com/posts/how-to-install-alpine-on-raspberry-pi), the [wiki](https://wiki.alpinelinux.org/wiki/Raspberry_Pi) did partially help.
 
-i then installed `apk add nano e2fsprogs and cfdisk`
+essentially you want a Fat 32 lba partition to unzip the image onto (that will later be the /boot) and a ext4 partition for the system.
 
-partitioned the device into boot and root with cfdisk
+since i run everything in sys mode, this means after the setup is (mostly) complete, you say that you want to use sd card the boot device. this will unmount your disk which is needed for the next steps
 
-and then format those partitions
+after having a booting system, i changed the fstab entry for my boot partition from `dev/mmcblk0p1 /media/mmcblk0p1` to `dev/mmcblk0p1 /boot`
 
-then you can mount your root partition to /mnt, boot to media/ since you currently have a boot partition on your live system in /boot
-
-`setup-disks -m sys /mnt` does most of the work, but you still need to copy over your current /boot or the /mnt/boot to your 'new' boot partition, and make sure you set the `cmdline.txt` to the right root, as well as mounting your boot partition in fstab
-
-i used the [wiki](https://wiki.alpinelinux.org/wiki/Raspberry_Pi) and [maxrodrigo's post](https://www.maxrodrigo.com/posts/how-to-install-alpine-on-raspberry-pi)
+otherwise you might run into issues when upgrading your system and its easier than solving it via hooks.
 
 one last thing, setting `gpu_mem(_*)` in the /boot/config.txt below 32 will prevent it from booting for some reason (did not happen with dietpi)
 
-## configs
+## power on/off
+
+getting the raspberry to power on or off using a switch is actually really simple. if you connect PIN3 and any GROUND pin while the raspberry is shut down but gets power, it'll boot right up.
+to use the same switch for powering it off, just add 
+`dtoverlay=gpio-shutdown,gpio_pin=3,active_low=1,gpio_pull=up` in the usercfg.txt (included in the sample one below).
+
+## configs / scripts
+if you see a `*` in the location e.g. /home/user/myscrip.sh* that means the file should be executable, so don't forget to `chmod +x` it
 ```
 /boot/cmdline.txt
 
 modules=loop,squashfs,sd-mod,usb-storage quiet console=tty1 root=/dev/mmcblk0p2 rootfstype=ext4 rootwait video=HDMI-A-1:1920x1080@60D
+# or
+#modules=loop,squashfs,sd-mod,usb-storage root=/dev/mmcblk0p2 rootfstype=ext4 cgroup_enable=cpuset cgroup_enable=memory cgroup_memory=1 quiet console=tty1 rootwait video=HDMI-A-1:1920x1080@60D
+# (but idk what the cgroups do better than the base config)
 ```
 
 ```
 /boot/config.txt
 
 ...
-gpu_mem_512=32
+gpu_mem=32
+arm_64bit=0
+include usercfg.txt
 ```
 
 ```
@@ -92,6 +100,7 @@ arm_freq=1200
 #sdram_freq=450
 dtoverlay=vc4-kms-v3d, noaudio,noaudio
 dtoverlay=hifiberry-dac
+dtoverlay=gpio-shutdown,gpio_pin=3,active_low=1,gpio_pull=up
 
 ```
 
@@ -121,7 +130,7 @@ demuxer-max-bytes=10MiB
 
 
 ```
-/etc/init.d/jelly
+/etc/init.d/jelly*
 
 #!/sbin/openrc-run
 
@@ -160,6 +169,7 @@ start_pre() {
     checkpath --directory --mode 0755 /var/log
 }
 ```
+to add to default runlevel: `rc-update add jelly default`
 
 ```
 /etc/inittab
@@ -187,7 +197,7 @@ tty2::respawn:/sbin/getty 38400 tty2
 ```
 
 ```
-/usr/sbin/autologin
+/usr/sbin/autologin*
 
 #!/bin/sh
 exec login -f root
