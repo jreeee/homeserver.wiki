@@ -66,3 +66,12 @@ $ docker-compose up -d
 
 > [!NOTE]
 > Pulling might take upwards of 10 mins
+
+### data transfer
+for easy data transfer to/from the server i use `nfs`, found in nfs-utils(-openrc)
+
+whenever i want to upload something i start the nfs service on both the server and the client pc `doas rc-service nfs start`
+
+after that i mount the server dir i want to up/dl to: `doas mount -t nfs server.ip:/server/dir /mnt/server`
+
+if this was a regular thing, i'd edit the fstab to include it and write a proper nfsconf.
