@@ -23,5 +23,10 @@ and you should be connected via the vpn
 
 disconnecting is simply `wg-quick down wg0`
 
+if you only want to tunnel specific connections:
+
+in `wg0.conf` under `Client` find `AllowedIP` and replace `0.0.0.0` with `192.xxx.yyy.1/32` 
+
 ## TODO
-set up syncthing
+set up syncthing?
+
