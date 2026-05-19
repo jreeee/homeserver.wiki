@@ -67,6 +67,15 @@ $ docker-compose up -d
 > [!NOTE]
 > Pulling might take upwards of 10 mins
 
+### cleaning up
+
+on the note of docker:
+```
+$ docker system df
+$ docker image prune -a
+```
+should free up some storage after updating jellyfin a couple of times
+
 ### data transfer
 for easy data transfer to/from the server i use `nfs`, found in nfs-utils(-openrc)
 
