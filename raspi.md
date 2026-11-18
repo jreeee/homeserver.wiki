@@ -52,6 +52,14 @@ otherwise you might run into issues when upgrading your system and its easier th
 
 one last thing, setting `gpu_mem(_*)` in the /boot/config.txt below 32 will prevent it from booting for some reason (did not happen with dietpi)
 
+## packages
+
+couple of packages i have installed
+
+```apk add jellyfin-mpv-shim fontconfig ttf-dejavu nano``` 
+
+(don't forget to) `fc-cache -f -v`
+
 ## power on/off
 
 getting the raspberry to power on or off using a switch is actually really simple. if you connect PIN3 and any GROUND pin while the raspberry is shut down but gets power, it'll boot right up.
@@ -143,7 +151,7 @@ GROUP="video"
 
 # path to binary and arguments
 command="/usr/bin/jellyfin-mpv-shim"
-command_args="--no-gui --headless"
+# command_args="--no-gui --headless" # old args, deprecated
 command_user="${USER}:${GROUP}"
 command_background="yes"
 
@@ -201,4 +209,10 @@ tty2::respawn:/sbin/getty 38400 tty2
 
 #!/bin/sh
 exec login -f root
+```
+```
+/etc/apk/repositories
+
+http://dl-3.alpinelinux.org/alpine/latest-stable/main
+http://dl-3.alpinelinux.org/alpine/latest-stable/community
 ```
